@@ -1,0 +1,168 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Organization {
+  id        String   @id @default(cuid())
+  name      String
+  email     String?
+  phone     String?
+  address   String?
+  logo      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  users     User[]
+  schedules Schedule[]
+}
+
+model User {
+  id             String   @id @default(cuid())
+  email          String   @unique
+  password       String
+  name           String
+  role           String   @default("employee")
+  department     String?
+  position       String?
+  phone          String?
+  location       String?
+  avatar         String?
+  status         String   @default("active")
+  employeeId     String?
+  joinDate       DateTime?
+  organizationId String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  attendance     Attendance[]
+  leaveRequests  LeaveRequest[]
+  leaveBalances  LeaveBalance[]
+  activityLogs   ActivityLog[]
+  expenses       Expense[]
+  payrollRecords PayrollRecord[]
+  schedules      Schedule[]
+
+  @@index([organizationId])
+  @@index([email])
+}
+
+model Attendance {
+  id         String   @id @default(cuid())
+  userId     String
+  date       DateTime
+  clockIn    DateTime?
+  clockOut   DateTime?
+  status     String   @default("present")
+  hours      Float?
+  notes      String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  user       User     @relation(fields: [userId], references: [id])
+
+  @@unique([userId, date])
+  @@index([userId])
+  @@index([date])
+}
+
+model LeaveRequest {
+  id         String   @id @default(cuid())
+  userId     String
+  leaveType  String
+  startDate  DateTime
+  endDate    DateTime
+  duration   Float
+  reason     String?
+  status     String   @default("pending")
+  approvedBy String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  user       User     @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([status])
+}
+
+model LeaveBalance {
+  id        String @id @default(cuid())
+  userId    String
+  leaveType String
+  total     Float  @default(0)
+  used      Float  @default(0)
+
+  user      User   @relation(fields: [userId], references: [id])
+
+  @@unique([userId, leaveType])
+  @@index([userId])
+}
+
+model ActivityLog {
+  id        String   @id @default(cuid())
+  userId    String
+  action    String
+  details   String?
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([createdAt])
+}
+
+model Expense {
+  id          String   @id @default(cuid())
+  userId      String
+  amount      Float
+  category    String
+  description String?
+  status      String   @default("pending")
+  receipt     String?
+  date        DateTime @default(now())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user        User     @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([status])
+}
+
+model PayrollRecord {
+  id        String   @id @default(cuid())
+  userId    String
+  period    String
+  grossPay  Float
+  netPay    Float
+  deductions Float?
+  extras    String?
+  status    String   @default("draft")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user      User     @relation(fields: [userId], references: [id])
+
+  @@index([userId, period])
+}
+
+model Schedule {
+  id          String   @id @default(cuid())
+  organizationId String?
+  userId      String?
+  title       String
+  startTime   DateTime
+  endTime     DateTime?
+  description String?
+  type        String   @default("event")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  organization Organization? @relation(fields: [organizationId], references: [id])
+  user         User?         @relation(fields: [userId], references: [id])
+}
