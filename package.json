@@ -12,7 +12,7 @@
     "db:deploy": "cd backend && npx prisma migrate deploy",
     "db:generate": "cd backend && npx prisma generate",
     "studio": "cd backend && npx prisma studio",
-    "postinstall": "cd backend && npm install && npx prisma generate && cd ../frontend && npm install"
+    "postinstall": "cd backend && npm install && cd ../frontend && npm install"
   },
   "devDependencies": {
     "concurrently": "^8.2.2"
