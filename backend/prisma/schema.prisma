@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "sqlite"
   url      = env("DATABASE_URL")
 }
 
@@ -19,6 +19,9 @@ model Organization {
 
   users     User[]
   schedules Schedule[]
+  jobPosts  JobPost[]
+  surveys   Survey[]
+  assets    Asset[]
 }
 
 model User {
@@ -47,6 +50,14 @@ model User {
   expenses       Expense[]
   payrollRecords PayrollRecord[]
   schedules      Schedule[]
+  okrs           Okr[]
+  reviewsGiven   Review[]      @relation("reviewer")
+  reviewsReceived Review[]     @relation("reviewee")
+  feedbackGiven  Feedback[]    @relation("feedback_from")
+  feedbackReceived Feedback[]  @relation("feedback_to")
+  onboarding     Onboarding[]
+  surveyResponses SurveyResponse[]
+  tickets        Ticket[]
 
   @@index([organizationId])
   @@index([email])
@@ -165,4 +176,197 @@ model Schedule {
 
   organization Organization? @relation(fields: [organizationId], references: [id])
   user         User?         @relation(fields: [userId], references: [id])
+}
+
+model Okr {
+  id          String   @id @default(cuid())
+  userId      String
+  title       String
+  description String?
+  keyResults  String?
+  quarter     String
+  year        Int
+  progress    Float    @default(0)
+  status      String   @default("active")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user        User     @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+}
+
+model Review {
+  id          String   @id @default(cuid())
+  reviewerId  String
+  revieweeId  String
+  period      String
+  rating      Int?
+  feedback    String?
+  strengths   String?
+  improvements String?
+  status      String   @default("pending")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  reviewer    User     @relation("reviewer", fields: [reviewerId], references: [id])
+  reviewee    User     @relation("reviewee", fields: [revieweeId], references: [id])
+
+  @@index([reviewerId])
+  @@index([revieweeId])
+}
+
+model Feedback {
+  id        String   @id @default(cuid())
+  fromId    String
+  toId      String
+  message   String
+  category  String   @default("general")
+  createdAt DateTime @default(now())
+
+  from      User     @relation("feedback_from", fields: [fromId], references: [id])
+  to        User     @relation("feedback_to", fields: [toId], references: [id])
+
+  @@index([toId])
+}
+
+model JobPost {
+  id          String   @id @default(cuid())
+  organizationId String
+  title       String
+  department  String?
+  location    String?
+  type        String   @default("full-time")
+  description String?
+  requirements String?
+  salary      String?
+  status      String   @default("open")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id])
+  candidates  Candidate[]
+
+  @@index([organizationId])
+  @@index([status])
+}
+
+model Candidate {
+  id          String   @id @default(cuid())
+  jobPostId   String
+  name        String
+  email       String
+  phone       String?
+  resume      String?
+  stage       String   @default("applied")
+  score       Int?
+  feedback    String?
+  source      String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  jobPost     JobPost  @relation(fields: [jobPostId], references: [id])
+  interviews  Interview[]
+
+  @@index([jobPostId])
+  @@index([stage])
+}
+
+model Interview {
+  id          String   @id @default(cuid())
+  candidateId String
+  interviewer String
+  type        String
+  date        DateTime
+  duration    Int
+  feedback    String?
+  rating      Int?
+  status      String   @default("scheduled")
+  createdAt   DateTime @default(now())
+
+  candidate   Candidate @relation(fields: [candidateId], references: [id])
+
+  @@index([candidateId])
+}
+
+model Onboarding {
+  id          String   @id @default(cuid())
+  userId      String
+  tasks       String
+  progress    Float    @default(0)
+  status      String   @default("pending")
+  startDate   DateTime
+  completedAt DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user        User     @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+}
+
+model Survey {
+  id          String   @id @default(cuid())
+  organizationId String
+  title       String
+  description String?
+  questions   String
+  status      String   @default("draft")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id])
+  responses   SurveyResponse[]
+
+  @@index([organizationId])
+}
+
+model SurveyResponse {
+  id         String   @id @default(cuid())
+  surveyId   String
+  userId     String
+  answers    String
+  submittedAt DateTime @default(now())
+
+  survey     Survey   @relation(fields: [surveyId], references: [id])
+  user       User     @relation(fields: [userId], references: [id])
+
+  @@unique([surveyId, userId])
+}
+
+model Ticket {
+  id          String   @id @default(cuid())
+  userId      String
+  subject     String
+  description String?
+  priority    String   @default("medium")
+  status      String   @default("open")
+  assignedTo  String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user        User     @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([status])
+}
+
+model Asset {
+  id          String   @id @default(cuid())
+  organizationId String
+  name        String
+  type        String
+  serial      String?
+  status      String   @default("available")
+  assignedTo  String?
+  cost        Float?
+  purchaseDate DateTime?
+  notes       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id])
+
+  @@index([organizationId])
+  @@index([status])
 }

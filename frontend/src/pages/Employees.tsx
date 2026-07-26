@@ -88,14 +88,14 @@ export function Employees() {
           </div>
           <div className="flex gap-3">
             <button onClick={handleExport} className="px-4 py-2 text-sm border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50">Export</button>
-            <button onClick={openAdd} className="px-4 py-2 text-sm bg-indigo-600 text-white rounded-lg hover:bg-indigo-700">+ Add Employee</button>
+            <button onClick={openAdd} className="px-4 py-2 text-sm bg-brand-navy text-white rounded-lg hover:bg-brand-600">+ Add Employee</button>
           </div>
         </div>
 
         <div className="flex gap-1 mb-6 bg-white p-1 rounded-lg border border-gray-200 w-fit">
           {DEPARTMENTS.map(d => (
             <button key={d} onClick={() => setDept(d === "All" ? "all" : d)}
-              className={`px-4 py-1.5 text-sm rounded-md transition ${(dept === "all" && d === "All") || dept === d ? "bg-indigo-600 text-white" : "text-gray-600 hover:text-gray-900"}`}>
+              className={`px-4 py-1.5 text-sm rounded-md transition ${(dept === "all" && d === "All") || dept === d ? "bg-brand-navy text-white" : "text-gray-600 hover:text-gray-900"}`}>
               {d}
             </button>
           ))}
@@ -105,7 +105,7 @@ export function Employees() {
           {employees.map(emp => (
             <div key={emp.id} className="bg-white rounded-xl p-5 border border-gray-100 shadow-sm hover:shadow-md transition cursor-pointer" onClick={() => openEdit(emp)}>
               <div className="flex items-start gap-4">
-                <div className="w-10 h-10 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center text-sm font-bold flex-shrink-0">
+                <div className="w-10 h-10 rounded-full bg-accent-100 text-brand-navy flex items-center justify-center text-sm font-bold flex-shrink-0">
                   {initials(emp.name)}
                 </div>
                 <div className="flex-1 min-w-0">
@@ -143,14 +143,14 @@ export function Employees() {
                   <label className="block text-sm font-medium text-gray-700 mb-1">{f.label}</label>
                   <input type={f.type || "text"} required={f.required} value={(form as any)[f.key]}
                     onChange={e => setForm({ ...form, [f.key]: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-accent-500 outline-none" />
                 </div>
               ))}
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Department</label>
                   <select value={form.department} onChange={e => setForm({ ...form, department: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-accent-500 outline-none">
                     <option value="">Select</option>
                     {DEPARTMENTS.filter(d => d !== "All").map(d => <option key={d} value={d}>{d}</option>)}
                   </select>
@@ -158,19 +158,19 @@ export function Employees() {
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Position</label>
                   <input type="text" value={form.position} onChange={e => setForm({ ...form, position: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-accent-500 outline-none" />
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Location</label>
                   <input type="text" value={form.location} onChange={e => setForm({ ...form, location: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-accent-500 outline-none" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
                   <select value={form.status} onChange={e => setForm({ ...form, status: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-accent-500 outline-none">
                     <option value="active">Active</option>
                     <option value="remote">Remote</option>
                     <option value="on_leave">On Leave</option>
@@ -182,7 +182,7 @@ export function Employees() {
             <div className="flex justify-end gap-3 mt-6">
               {editing && <button onClick={() => handleDelete(editing.id)} className="px-4 py-2 text-sm text-red-600 hover:bg-red-50 rounded-lg">Delete</button>}
               <button onClick={() => setShowModal(false)} className="px-4 py-2 text-sm border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50">Cancel</button>
-              <button onClick={handleSave} className="px-4 py-2 text-sm bg-indigo-600 text-white rounded-lg hover:bg-indigo-700">{editing ? "Save" : "Add"}</button>
+              <button onClick={handleSave} className="px-4 py-2 text-sm bg-brand-navy text-white rounded-lg hover:bg-brand-600">{editing ? "Save" : "Add"}</button>
             </div>
           </div>
         </div>

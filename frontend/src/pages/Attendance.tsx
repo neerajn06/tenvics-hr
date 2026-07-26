@@ -16,6 +16,10 @@ function initials(name: string) { return name.split(" ").map(n => n[0]).join("")
 export function Attendance() {
   const [stats, setStats] = useState({ total: 0, present: 0, absent: 0, late: 0, remote: 0, records: [] as any[] });
   const [weekly, setWeekly] = useState<any[]>([]);
+  const [showAdmin, setShowAdmin] = useState(false);
+  const [employees, setEmployees] = useState<any[]>([]);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [adminForm, setAdminForm] = useState({ userId: "", date: "", clockIn: "", clockOut: "", status: "present", hours: "" });
   const today = new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 
   const fetch = () => { api.get("/attendance/today").then(setStats); api.get("/attendance/weekly").then(setWeekly); };
@@ -23,6 +27,21 @@ export function Attendance() {
 
   const clockIn = async () => { await api.post("/attendance/clock-in", {}); fetch(); };
   const clockOut = async () => { await api.post("/attendance/clock-out", {}); fetch(); };
+
+  const openAdmin = () => { setEditingId(null); setAdminForm({ userId: "", date: "", clockIn: "", clockOut: "", status: "present", hours: "" }); api.get("/employees").then(setEmployees); setShowAdmin(true); };
+
+  const openEdit = (r: any) => {
+    setEditingId(r.id);
+    const dateStr = r.clockIn ? new Date(r.clockIn).toISOString().split("T")[0] : new Date().toISOString().split("T")[0];
+    const toTime = (d: string) => d ? new Date(d).toTimeString().slice(0, 5) : "";
+    setAdminForm({ userId: r.id, date: dateStr, clockIn: toTime(r.clockIn), clockOut: toTime(r.clockOut), status: r.status || "present", hours: String(r.hours || "") });
+    api.get("/employees").then(setEmployees);
+    setShowAdmin(true);
+  };
+
+  const submitAdmin = async () => { await api.post("/attendance/admin/manual", adminForm); setShowAdmin(false); fetch(); };
+
+  const deleteRecord = async (id: string) => { if (!confirm("Delete this attendance record?")) return; await api.delete(`/attendance/admin/${id}`); fetch(); };
 
   const cards = [
     { label: "Present", value: stats.present, color: "text-green-600" },
@@ -42,6 +61,7 @@ export function Attendance() {
           <div className="flex gap-2">
             <button onClick={clockIn} className="px-4 py-2 text-sm bg-green-600 text-white rounded-lg hover:bg-green-700">Clock In</button>
             <button onClick={clockOut} className="px-4 py-2 text-sm bg-red-600 text-white rounded-lg hover:bg-red-700">Clock Out</button>
+            <button onClick={openAdmin} className="px-4 py-2 text-sm border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50">Manage</button>
           </div>
         </div>
 
@@ -82,7 +102,8 @@ export function Attendance() {
                   <th className="p-3 font-medium">Clock In</th>
                   <th className="p-3 font-medium">Clock Out</th>
                   <th className="p-3 font-medium">Status</th>
-                  <th className="p-3 pr-5 font-medium">Hours</th>
+                  <th className="p-3 font-medium">Hours</th>
+                  <th className="p-3 pr-5 font-medium"></th>
                 </tr>
               </thead>
               <tbody>
@@ -90,7 +111,7 @@ export function Attendance() {
                   <tr key={r.id} className="border-b border-gray-50 hover:bg-gray-50">
                     <td className="p-3 pl-5">
                       <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center text-xs font-bold">{initials(r.name)}</div>
+                        <div className="w-8 h-8 rounded-full bg-accent-100 text-brand-navy flex items-center justify-center text-xs font-bold">{initials(r.name)}</div>
                         <span className="font-medium text-gray-900">{r.name}</span>
                       </div>
                     </td>
@@ -98,7 +119,13 @@ export function Attendance() {
                     <td className="p-3 text-gray-700">{r.clockIn ? new Date(r.clockIn).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" }) : "--"}</td>
                     <td className="p-3 text-gray-700">{r.clockOut ? new Date(r.clockOut).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" }) : "--"}</td>
                     <td className="p-3"><span className={`text-xs px-2 py-0.5 rounded-full font-medium ${STATUS_STYLES[r.status]}`}>{r.status.charAt(0).toUpperCase() + r.status.slice(1)}</span></td>
-                    <td className="p-3 pr-5 text-gray-700">{r.hours ? `${r.hours}h` : "--"}</td>
+                    <td className="p-3 text-gray-700">{r.hours ? `${r.hours}h` : "--"}</td>
+                    <td className="p-3 pr-5">
+                      <div className="flex gap-1">
+                        <button onClick={() => openEdit(r)} className="text-xs px-2 py-1 border rounded text-gray-600 hover:bg-gray-50">Edit</button>
+                        {r.clockIn && <button onClick={() => deleteRecord(r.id)} className="text-xs px-2 py-1 border rounded text-red-600 hover:bg-red-50">Del</button>}
+                      </div>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -106,6 +133,61 @@ export function Attendance() {
           </div>
         </div>
       </div>
+
+      {showAdmin && <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50" onClick={() => setShowAdmin(false)}>
+        <div className="bg-white rounded-2xl p-6 w-full max-w-md mx-4 shadow-xl" onClick={e => e.stopPropagation()}>
+          <h3 className="text-lg font-bold text-gray-900 mb-4">Manage Attendance</h3>
+          <div className="space-y-3">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Employee</label>
+              <select value={adminForm.userId} onChange={e => setAdminForm({ ...adminForm, userId: e.target.value })}
+                className="w-full px-3 py-2 border rounded-lg text-sm outline-none focus:ring-2 focus:ring-accent-500">
+                <option value="">Select employee</option>
+                {employees.map((e: any) => <option key={e.id} value={e.id}>{e.name}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Date</label>
+              <input type="date" value={adminForm.date} onChange={e => setAdminForm({ ...adminForm, date: e.target.value })}
+                className="w-full px-3 py-2 border rounded-lg text-sm outline-none focus:ring-2 focus:ring-accent-500" />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Clock In</label>
+                <input type="time" value={adminForm.clockIn} onChange={e => setAdminForm({ ...adminForm, clockIn: e.target.value })}
+                  className="w-full px-3 py-2 border rounded-lg text-sm outline-none focus:ring-2 focus:ring-accent-500" />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Clock Out</label>
+                <input type="time" value={adminForm.clockOut} onChange={e => setAdminForm({ ...adminForm, clockOut: e.target.value })}
+                  className="w-full px-3 py-2 border rounded-lg text-sm outline-none focus:ring-2 focus:ring-accent-500" />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
+                <select value={adminForm.status} onChange={e => setAdminForm({ ...adminForm, status: e.target.value })}
+                  className="w-full px-3 py-2 border rounded-lg text-sm">
+                  <option value="present">Present</option>
+                  <option value="late">Late</option>
+                  <option value="absent">Absent</option>
+                  <option value="wfh">WFH</option>
+                  <option value="short">Short</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Hours</label>
+                <input type="number" step="0.5" value={adminForm.hours} onChange={e => setAdminForm({ ...adminForm, hours: e.target.value })}
+                  className="w-full px-3 py-2 border rounded-lg text-sm outline-none focus:ring-2 focus:ring-accent-500" />
+              </div>
+            </div>
+          </div>
+          <div className="flex justify-end gap-3 mt-6">
+            <button onClick={() => setShowAdmin(false)} className="px-4 py-2 text-sm border rounded-lg text-gray-700">Cancel</button>
+            <button onClick={submitAdmin} className="px-4 py-2 text-sm bg-brand-navy text-white rounded-lg">Save</button>
+          </div>
+        </div>
+      </div>}
     </Layout>
   );
 }

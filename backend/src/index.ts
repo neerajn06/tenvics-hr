@@ -12,6 +12,13 @@ import dashboardRoutes from "./routes/dashboard";
 import payrollRoutes from "./routes/payroll";
 import reportRoutes from "./routes/reports";
 import settingsRoutes from "./routes/settings";
+import expenseRoutes from "./routes/expenses";
+import performanceRoutes from "./routes/performance";
+import hiringRoutes from "./routes/hiring";
+import onboardingRoutes from "./routes/onboarding";
+import surveyRoutes from "./routes/surveys";
+import ticketRoutes from "./routes/tickets";
+import assetRoutes from "./routes/assets";
 
 const app = express();
 
@@ -27,6 +34,13 @@ app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/payroll", payrollRoutes);
 app.use("/api/reports", reportRoutes);
 app.use("/api/settings", settingsRoutes);
+app.use("/api/expenses", expenseRoutes);
+app.use("/api/performance", performanceRoutes);
+app.use("/api/hiring", hiringRoutes);
+app.use("/api/onboarding", onboardingRoutes);
+app.use("/api/surveys", surveyRoutes);
+app.use("/api/tickets", ticketRoutes);
+app.use("/api/assets", assetRoutes);
 
 app.get("/api/health", (_req, res) => {
   res.json({ status: "ok", timestamp: new Date().toISOString() });

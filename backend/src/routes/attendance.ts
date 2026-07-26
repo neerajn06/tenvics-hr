@@ -95,4 +95,52 @@ router.get("/weekly", async (req: AuthRequest, res: Response) => {
   res.json(days);
 });
 
+// Admin: delete attendance record
+router.delete("/admin/:id", async (req: AuthRequest, res: Response) => {
+  await prisma.attendance.delete({ where: { id: req.params.id } });
+  res.json({ success: true });
+});
+
+// Admin: get attendance history for org
+router.get("/admin/history", async (req: AuthRequest, res: Response) => {
+  const orgId = (await prisma.user.findUnique({ where: { id: req.userId } }))?.organizationId;
+  const { start, end, userId } = req.query;
+  const where: any = { user: { organizationId: orgId } };
+  if (start && end) { where.date = { gte: new Date(start as string), lte: new Date(end as string) }; }
+  if (userId && userId !== "all") { where.userId = userId as string; }
+
+  const records = await prisma.attendance.findMany({
+    where,
+    include: { user: { select: { name: true, department: true } } },
+    orderBy: [{ date: "desc" }, { clockIn: "desc" }],
+  });
+  res.json(records);
+});
+
+// Admin: set attendance for any employee
+router.post("/admin/manual", async (req: AuthRequest, res: Response) => {
+  const { userId, date, clockIn, clockOut, status, hours } = req.body;
+  const dayStart = new Date(date); dayStart.setHours(0, 0, 0, 0);
+  const dayEnd = new Date(date); dayEnd.setHours(23, 59, 59, 999);
+
+  const existing = await prisma.attendance.findFirst({
+    where: { userId, date: { gte: dayStart, lte: dayEnd } },
+  });
+
+  const data: any = { status: status || "present" };
+  if (clockIn) data.clockIn = new Date(clockIn);
+  if (clockOut) data.clockOut = new Date(clockOut);
+  if (hours !== undefined) data.hours = parseFloat(hours);
+
+  if (existing) {
+    const updated = await prisma.attendance.update({ where: { id: existing.id }, data });
+    res.json(updated);
+  } else {
+    data.userId = userId;
+    data.date = dayStart;
+    const created = await prisma.attendance.create({ data });
+    res.status(201).json(created);
+  }
+});
+
 export default router;

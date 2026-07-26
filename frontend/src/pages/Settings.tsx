@@ -32,7 +32,7 @@ export function Settings() {
               <input placeholder="Phone" value={org.phone || ""} onChange={e => setOrg({ ...org, phone: e.target.value })} className="px-3 py-2 border rounded-lg text-sm" />
             </div>
             <input placeholder="Address" value={org.address || ""} onChange={e => setOrg({ ...org, address: e.target.value })} className="w-full px-3 py-2 border rounded-lg text-sm" />
-            <button onClick={saveOrg} className="px-4 py-2 text-sm bg-indigo-600 text-white rounded-lg">Save</button>
+            <button onClick={saveOrg} className="px-4 py-2 text-sm bg-brand-navy text-white rounded-lg">Save</button>
           </div>
         </div>
 
@@ -51,7 +51,7 @@ export function Settings() {
               <input placeholder="Department" value={profile.department || ""} onChange={e => setProfile({ ...profile, department: e.target.value })} className="px-3 py-2 border rounded-lg text-sm" />
               <input placeholder="Location" value={profile.location || ""} onChange={e => setProfile({ ...profile, location: e.target.value })} className="px-3 py-2 border rounded-lg text-sm" />
             </div>
-            <button onClick={saveProfile} className="px-4 py-2 text-sm bg-indigo-600 text-white rounded-lg">Save</button>
+            <button onClick={saveProfile} className="px-4 py-2 text-sm bg-brand-navy text-white rounded-lg">Save</button>
           </div>
         </div>
       </div>

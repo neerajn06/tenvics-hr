@@ -30,6 +30,15 @@ router.post("/records", async (req: AuthRequest, res: Response) => {
   res.status(201).json(record);
 });
 
+router.put("/records/:id", async (req: AuthRequest, res: Response) => {
+  const { period, grossPay, netPay, deductions } = req.body;
+  const record = await prisma.payrollRecord.update({
+    where: { id: req.params.id },
+    data: { period, grossPay, netPay, deductions },
+  });
+  res.json(record);
+});
+
 router.delete("/records/:id", async (req: AuthRequest, res: Response) => {
   await prisma.payrollRecord.delete({ where: { id: req.params.id } });
   res.json({ success: true });

@@ -81,4 +81,59 @@ router.put("/requests/:id/reject", async (req: AuthRequest, res: Response) => {
   res.json(request);
 });
 
+// Admin: get all balances for all employees
+router.get("/admin/balances", async (req: AuthRequest, res: Response) => {
+  const orgId = (await prisma.user.findUnique({ where: { id: req.userId } }))?.organizationId;
+  const users = await prisma.user.findMany({
+    where: { organizationId: orgId },
+    include: { leaveBalances: true },
+  });
+  const data = users.map(u => ({
+    userId: u.id, name: u.name, department: u.department,
+    balances: u.leaveBalances,
+    totalRemaining: u.leaveBalances.reduce((s, b) => s + (b.total - b.used), 0),
+  }));
+  res.json(data);
+});
+
+// Admin: set balance for any employee
+router.post("/admin/balances", async (req: AuthRequest, res: Response) => {
+  const { userId, leaveType, total } = req.body;
+  const existing = await prisma.leaveBalance.findUnique({
+    where: { userId_leaveType: { userId, leaveType } },
+  });
+  if (existing) {
+    await prisma.leaveBalance.update({
+      where: { id: existing.id }, data: { total: parseFloat(total), used: 0 },
+    });
+  } else {
+    await prisma.leaveBalance.create({
+      data: { userId, leaveType, total: parseFloat(total), used: 0 },
+    });
+  }
+  res.json({ success: true });
+});
+
+// Admin: add leave on behalf of any employee
+router.post("/admin/requests", async (req: AuthRequest, res: Response) => {
+  const { userId, leaveType, startDate, endDate, reason, status } = req.body;
+  const start = new Date(startDate);
+  const end = new Date(endDate);
+  const duration = Math.ceil((end.getTime() - start.getTime()) / 86400000) + 1;
+  const request = await prisma.leaveRequest.create({
+    data: { userId, leaveType, startDate: start, endDate: end, duration, reason, status: status || "approved", approvedBy: req.userId },
+  });
+  if (status !== "rejected") {
+    const bal = await prisma.leaveBalance.findUnique({
+      where: { userId_leaveType: { userId, leaveType } },
+    });
+    if (bal) {
+      await prisma.leaveBalance.update({
+        where: { id: bal.id }, data: { used: bal.used + duration },
+      });
+    }
+  }
+  res.status(201).json(request);
+});
+
 export default router;

@@ -9,9 +9,21 @@ async function request(path: string, options: RequestInit = {}) {
   if (token) headers["Authorization"] = `Bearer ${token}`;
 
   const res = await fetch(`${BASE}${path}`, { ...options, headers });
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.error || "Request failed");
-  return data;
+  if (!res.ok) {
+    if (res.status === 0 || !res.headers.get("content-type")?.includes("json")) {
+      throw new Error("Server unavailable. Make sure the backend is running on port 3000.");
+    }
+    const text = await res.text();
+    try {
+      const data = JSON.parse(text);
+      throw new Error(data.error || `Request failed (${res.status})`);
+    } catch {
+      throw new Error(`Server error (${res.status})`);
+    }
+  }
+  const text = await res.text();
+  if (!text) return null;
+  return JSON.parse(text);
 }
 
 export const api = {

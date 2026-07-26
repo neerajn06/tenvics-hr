@@ -3,7 +3,7 @@ import { PieChart, Pie, Cell, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, 
 import { api } from "../lib/api";
 import { Layout } from "../components/Layout";
 
-const COLORS = ["#6366f1", "#22c55e", "#f59e0b", "#ef4444", "#3b82f6", "#8b5cf6"];
+const COLORS = ["#16315c", "#22c55e", "#f59e0b", "#ef4444", "#3b82f6", "#8b5cf6"];
 
 export function Reports() {
   const [headcount, setHeadcount] = useState<any>(null);
@@ -26,7 +26,7 @@ export function Reports() {
         <div className="flex gap-1 mb-6 bg-white p-1 rounded-lg border border-gray-200 w-fit">
           {["headcount", "attendance", "leave"].map(t => (
             <button key={t} onClick={() => setTab(t)}
-              className={`px-4 py-1.5 text-sm rounded-md capitalize ${tab === t ? "bg-indigo-600 text-white" : "text-gray-600"}`}>{t}</button>
+              className={`px-4 py-1.5 text-sm rounded-md capitalize ${tab === t ? "bg-brand-navy text-white" : "text-gray-600"}`}>{t}</button>
           ))}
         </div>
 
@@ -34,7 +34,7 @@ export function Reports() {
           <div className="grid grid-cols-2 gap-6">
             <div className="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
               <p className="text-sm font-semibold text-gray-700 mb-2">By Department</p>
-              <p className="text-3xl font-bold text-indigo-600 mb-4">{headcount.total}</p>
+              <p className="text-3xl font-bold text-brand-navy mb-4">{headcount.total}</p>
               {headcount.byDept.map((d: any, i: number) => (
                 <div key={d.department} className="flex items-center gap-2 mb-2 text-sm">
                   <span className="w-2 h-2 rounded-full" style={{ backgroundColor: COLORS[i % COLORS.length] }} />
