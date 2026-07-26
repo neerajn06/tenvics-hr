@@ -3,10 +3,9 @@ services:
     name: orbithr
     env: node
     buildCommand: npm install && npm run build
-    startCommand: npm start
+    startCommand: NODE_ENV=production npm start
+    healthCheckPath: /api/health
     envVars:
-      - key: NODE_ENV
-        value: production
       - key: JWT_SECRET
         value: orbit-hr-prod-secret-2026
       - key: DATABASE_URL
